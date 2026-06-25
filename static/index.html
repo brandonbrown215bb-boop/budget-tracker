@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Budget Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter',sans-serif;background:#08081a;color:#e2e8f0;min-height:100dvh;overflow-x:hidden;line-height:1.5}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(139,92,246,.15) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 80%,rgba(168,85,247,.1) 0%,transparent 50%);pointer-events:none;z-index:0}
+:root{
+  --accent:#8b5cf6;--accent-light:#a78bfa;--accent-dark:#7c3aed;--accent-glow:rgba(139,92,246,.3);
+  --surface:rgba(255,255,255,.04);--surface-hover:rgba(255,255,255,.07);
+  --border:rgba(255,255,255,.08);--border-accent:rgba(139,92,246,.3);
+  --text-primary:#f1f5f9;--text-secondary:#94a3b8;--text-muted:#64748b;
+  --success:#34d399;--success-bg:rgba(52,211,153,.1);
+  --warning:#fbbf24;--warning-bg:rgba(251,191,36,.1);
+  --danger:#f87171;--danger-bg:rgba(248,113,113,.1);
+  --radius:12px;--radius-lg:16px;--radius-sm:8px;
+  --shadow:0 4px 24px rgba(0,0,0,.3);
+}
+.app{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 16px 100px}
+.header{padding:24px 0 16px;text-align:center}
+.header h1{font-size:1.75rem;font-weight:800;background:linear-gradient(135deg,#c4b5fd,#8b5cf6,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header-actions{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.header-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;font-size:.75rem;font-weight:500;color:var(--text-secondary);background:var(--surface);border:1px solid var(--border);border-radius:20px;cursor:pointer;transition:all .2s;font-family:inherit}
+.header-btn:hover{background:var(--surface-hover);color:var(--text-primary);border-color:var(--border-accent)}
+.header-btn svg{width:14px;height:14px}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:20px;overflow-x:auto}
+.tab-btn{flex:1;min-width:0;padding:10px 12px;font-size:.8rem;font-weight:600;color:var(--text-muted);background:transparent;border:none;border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;white-space:nowrap;font-family:inherit}
+.tab-btn:hover{color:var(--text-secondary);background:var(--surface-hover)}
+.tab-btn.active{color:#fff;background:var(--accent);box-shadow:0 2px 12px var(--accent-glow)}
+.tab-content{display:none;animation:fadeIn .3s ease}
+.tab-content.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--surface);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px}
+.card-title{font-size:.8rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
+.summary-card{background:var(--surface);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.summary-card:hover{border-color:rgba(255,255,255,.15)}
+.summary-card .label{font-size:.7rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.summary-card .value{font-size:1.5rem;font-weight:700;color:var(--text-primary)}
+.summary-card.accent .value{color:var(--accent-light)}
+.table-wrapper{overflow-x:auto;margin:0 -20px;padding:0 20px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:.85rem}
+thead th{position:sticky;top:0;padding:10px 12px;font-size:.7rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;text-align:left;border-bottom:1px solid var(--border);background:#08081acc;white-space:nowrap}
+tbody tr:hover{background:var(--surface-hover)}
+tbody td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr.paid{background:var(--success-bg);opacity:.7}
+tbody tr.paid td:first-child{box-shadow:inset 3px 0 0 var(--success)}
+.col-day{text-align:center;width:55px}
+.col-amount{text-align:right;width:100px;font-variant-numeric:tabular-nums}
+.col-actions{text-align:center;width:44px}
+.editable{cursor:pointer;border-radius:4px;padding:2px 4px;margin:-2px -4px;transition:all .2s;min-width:40px;display:inline-block}
+.editable:hover{background:rgba(255,255,255,.06)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;font-size:.8rem;font-weight:600;font-family:inherit;color:#fff;background:var(--accent);border:none;border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn:hover{background:var(--accent-dark);transform:translateY(-1px);box-shadow:0 4px 16px var(--accent-glow)}
+.btn-ghost{background:transparent;color:var(--text-secondary);padding:6px;border-radius:6px}
+.btn-ghost:hover{background:var(--surface-hover);color:var(--text-primary)}
+.btn-ghost.danger:hover{background:var(--danger-bg);color:var(--danger)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text-secondary)}
+.btn-outline:hover{border-color:var(--border-accent);color:var(--accent-light);background:var(--surface)}
+.table-footer{display:flex;justify-content:space-between;align-items:center;padding:14px 0 0;border-top:1px solid var(--border);margin-top:4px}
+.table-total{font-size:1rem;font-weight:700;color:var(--accent-light)}
+.table-total-label{font-size:.75rem;color:var(--text-muted);font-weight:600;text-transform:uppercase}
+.empty-state{text-align:center;padding:32px 16px;color:var(--text-muted);font-size:.85rem}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);padding:10px 20px;background:rgba(30,30,60,.95);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:10px;font-size:.82rem;color:var(--text-primary);box-shadow:var(--shadow);z-index:1000;opacity:0;transition:all .35s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.show{display:flex}
+.modal{background:#14142b;border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;max-width:440px;width:100%}
+.modal h3{font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:8px}
+.modal p{font-size:.85rem;color:var(--text-secondary);margin-bottom:16px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end}
+.modal label{display:block;margin-bottom:12px}
+.modal label span{display:block;font-size:.75rem;font-weight:600;color:var(--text-muted);margin-bottom:4px}
+.modal input,.modal select{width:100%;padding:8px 12px;font-size:.9rem;font-family:inherit;color:var(--text-primary);background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--radius-sm);outline:none}
+.modal input:focus,.modal select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.checked-badge{display:inline-block;padding:1px 6px;font-size:.65rem;font-weight:700;border-radius:4px;background:var(--success-bg);color:var(--success);margin-left:6px;vertical-align:middle}
+.cat-badge{display:inline-block;padding:1px 6px;font-size:.6rem;font-weight:600;border-radius:4px;margin-left:6px;vertical-align:middle;opacity:.8}
+.side-panel{position:fixed;top:0;right:-400px;width:400px;height:100dvh;background:#0f0f26;border-left:1px solid var(--border);z-index:200;transition:right .3s;overflow-y:auto;padding:24px}
+.side-panel.open{right:0}
+.side-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:199;display:none}
+.side-overlay.show{display:block}
+.queue-item{padding:12px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;transition:all .2s}
+.queue-item:hover{border-color:var(--border-accent)}
+.match-info{font-size:.7rem;color:var(--accent-light);margin-top:4px}
+@media(max-width:600px){
+  .summary-card .value{font-size:1.2rem}
+  table{font-size:.78rem}
+  .tab-btn{padding:8px;font-size:.72rem}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <h1>💰 Budget Tracker</h1>
+    <div class="header-actions">
+      <button class="header-btn" id="btn-eye" onclick="toggleSyncPanel()">🔌 Untracked</button>
+      <button class="header-btn" id="btn-poll" onclick="pollEmails()">📬 Poll Email</button>
+      <button class="header-btn" onclick="showBillsModal()">💸 Manage Bills ($<span id="total-monthly">0</span>/mo)</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tab-nav">
+    <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+    <button class="tab-btn" data-tab="bills">Pay Period</button>
+    <button class="tab-btn" data-tab="transactions">Transactions</button>
+    <button class="tab-btn" data-tab="exceptions">Exceptions <span class="checked-badge" id="exception-count" style="display:none">0 Exceptions</span>
+</button>
+  </nav>
+
+  <!-- Sync Panel -->
+  <div class="side-overlay" id="sync-overlay" onclick="togglePanel()"></div>
+  <div class="side-panel" id="sync-panel">
+    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:16px">Sync Options</h3>
+    <div class="card" style="padding:16px;margin-bottom:12px">
+      <h4 style="font-size:.85rem;font-weight:600;margin-bottom:8px">📬 Email Sync</h4>
+      <p style="font-size:.75rem;color:var(--text-muted);margin-bottom:8px">Connect email accounts to auto-import transactions</p>
+      <button class="btn" onclick="showEmailSetupModal()">Add Email Account</button>
+    </div>
+    <div class="card" style="padding:16px;margin-bottom:12px">
+      <h4 style="font-size:.85rem;font-weight:600;margin-bottom:8px">📁 Import CSV</h4>
+      <p style="font-size:.75rem;color:var(--text-muted);margin-bottom:8px">Upload transaction export from bank</p>
+      <input type="file" accept=".csv,.ofx" style="font-size:.8rem;color:var(--text-secondary);margin-bottom:8px">
+      <button class="btn" disabled>Import (Coming Soon)</button>
+    </div>
+    <div class="card" style="padding:16px">
+      <h4 style="font-size:.85rem;font-weight:600;margin-bottom:8px">🔁 Auto-Poll</h4>
+      <p style="font-size:.75rem;color:var(--text-muted);margin-bottom:8px">Automatically check email every N minutes</p>
+      <label style="display:block;font-size:.7rem;color:var(--text-muted);margin-bottom:4px">Interval (minutes)</label>
+      <input type="number" id="poll-interval" value="60" min="5" max="1440" style="width:100%;padding:6px 10px;font-size:.85rem;font-family:inherit;color:var(--text-primary);background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;margin-bottom:8px">
+      <button class="btn" id="btn-auto-poll" onclick="toggleAutoPoll()">Enable Auto-Poll</button>
+    </div>
+    <div style="margin-top:20px">
+      <h4 style="font-size:.8rem;font-weight:600;margin-bottom:6px">API Status</h4>
+      <p id="api-status" style="font-size:.75rem;color:var(--text-muted)">⏳ Connecting...</p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section class="tab-content active" id="content-dashboard">
+    <div class="summary-grid">
+      <div class="summary-card accent"><div class="label">Total Monthly Bills</div><div class="value" id="d-total-bills">$0</div></div>
+      <div class="summary-card"><div class="label">Combined Income</div><div class="value" id="d-income">$0</div></div>
+      <div class="summary-card"><div class="label">Period Bills</div><div class="value" id="d-period-total">$0</div></div>
+      <div class="summary-card" id="d-leftover-card"><div class="label">Left Over</div><div class="value" id="d-leftover">$0</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Bill Summary <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted);margin-left:8px">All bills sorted by due date</span></div>
+      <div class="table-wrapper">
+        <table><thead><tr><th>Bill</th><th class="col-day">Due</th><th class="col-amount">Amount</th><th style="width:80px;text-align:center">Status</th></tr></thead>
+        <tbody id="d-bills-tbody"></tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recent Transactions</div>
+      <div id="d-recent-txns" class="empty-state">No transactions yet</div>
+    </div>
+  </section>
+
+  <!-- PAY PERIOD -->
+  <section class="tab-content" id="content-bills">
+    <div class="period-config">
+      <div class="period-field">
+        <div class="label">Start Day</div>
+        <input type="number" class="period-input" id="pp-start" min="1" max="31" value="19">
+      </div>
+      <div class="period-field">
+        <div class="label">Next Check Day</div>
+        <input type="number" class="period-input" id="pp-next" min="1" max="31" value="3">
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Bills in This Period</div>
+      <div class="table-wrapper">
+        <table><thead><tr><th>Bill</th><th class="col-day">Due</th><th class="col-amount">Amount</th><th style="width:80px;text-align:center">Action</th></tr></thead>
+        <tbody id="pp-tbody"></tbody></table>
+      </div>
+      <div class="table-footer"><div><div class="table-total-label">Total</div><div class="table-total" id="pp-total">$0</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Income</div>
+      <div class="check-grid">
+        <div class="check-card"><div class="label">Tanner's Check</div><input type="text" class="check-input" id="check-tanner" inputmode="decimal" placeholder="$0"></div>
+        <div class="check-card"><div class="label">Hannah's Check</div><input type="text" class="check-input" id="check-hannah" inputmode="decimal" placeholder="$0"></div>
+      </div>
+      <div class="combined-card" style="text-align:center;padding:16px">
+        <div class="label">Combined</div>
+        <div class="value" id="combined-total">$0</div>
+      </div>
+    </div>
+    <div class="card leftover-card">
+      <div class="label">Left Over</div>
+      <div class="value" id="leftover-value">$0</div>
+    </div>
+  </section>
+
+  <!-- TRANSACTIONS -->
+  <section class="tab-content" id="content-transactions">
+    <div class="card">
+      <div class="card-title">All Transactions</div>
+      <div id="txn-list" class="empty-state">No transactions yet. Poll email or import CSV to get started.</div>
+    </div>
+  </section>
+
+  <!-- EXCEPTIONS -->
+  <section class="tab-content" id="content-exceptions">
+    <div class="card">
+      <div class="card-title">Sync Exceptions</div>
+      <div class="empty-state" id="exc-empty" style="padding:24px;font-size:.85rem">No exceptions detected. Transactions from matched email accounts are trusted. Non-trusted or unmatched transactions appear here for review.</div>
+      <div id="exc-list" style="display:none"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Bills Modal -->
+<div class="modal-overlay" id="bills-modal">
+  <div class="modal">
+    <h3>Manage Bills</h3>
+    <div id="bills-modal-list" style="max-height:300px;overflow-y:auto;margin-bottom:12px"></div>
+    <button class="btn" onclick="showAddBillForm()" style="margin-bottom:8px;align-self:flex-start">+ Add Bill</button>
+    <div id="bill-form" style="display:none">
+      <label><span>Bill Name</span><input type="text" id="bill-name-input" placeholder="e.g., Rent"></label>
+      <label><span>Due Day</span><input type="number" id="bill-day-input" min="1" max="31" value="1"></label>
+      <label><span>Amount</span><input type="text" id="bill-amount-input" inputmode="decimal" placeholder="0.00"></label>
+      <label><span>Category</span><select id="bill-cat-input"></select></label>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="hideAddBillForm()">Cancel</button>
+        <button class="btn" onclick="saveBill()">Save</button>
+      </div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="hideBillsModal()">Close</button></div>
+  </div>
+</div>
+
+<!-- Email Setup Modal -->
+<div class="modal-overlay" id="email-modal">
+  <div class="modal">
+    <h3>Add Email Account</h3>
+    <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:12px">Configure IMAP to automatically import transaction notifications. Credentials stored in environment variables only.</p>
+    <label><span>Gmail/Email</span><input type="text" id="email-address" placeholder="you@gmail.com"></label>
+    <label><span>IMAP Server</span><input type="text" id="imap-server" value="imap.gmail.com"></label>
+    <label><span>IMAP Port</span><input type="number" id="imap-port" value="993"></label>
+    <label><span>App Password (env var name)</span><input type="text" id="email-token-var" placeholder="BUDGET_GMAIL_TOKEN"></label>
+    <label><span>Sender Filter</span><input type="text" id="email-sender-filter" placeholder="alerts@bank.com"></label>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="hideEmailModal()">Cancel</button>
+      <button class="btn" onclick="saveEmailAccount()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================
+// STATE & API
+// ============================
+let state = {
+  bills: [],
+  categories: [],
+  transactions: [],
+  payPeriod: { start_day: 19, next_check_day: 3 },
+  checks: [],
+  overrides: {},
+  summary: null
+};
+
+const api = {
+  async get(path) {
+    const r = await fetch(path);
+    if (!r.ok) throw new Error(r.statusText);
+    return r.json();
+  },
+  async post(path, body) {
+    const r = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!r.ok) throw new Error(r.statusText);
+    return r.json();
+  },
+  async delete(path) {
+    const r = await fetch(path, { method: 'DELETE' });
+    if (!r.ok) throw new Error(r.statusText);
+    return r.json();
+  }
+};
+
+// ============================
+// FORMATTING
+// ============================
+function fmt(n) { return '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function parseCurrency(s) {
+  if (typeof s === 'number') return s;
+  const v = parseFloat(String(s).replace(/[^0-9.\-]/g, ''));
+  return isNaN(v) ? 0 : v;
+}
+function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+// ============================
+// LOAD DATA
+// ============================
+async function loadAll() {
+  try {
+    const bills = await api.get('/api/bills');
+    const cats = await api.get('/api/categories');
+    const txns = await api.get('/api/transactions?status=pending');
+    const pp = await api.get('/api/pay-period');
+    const checks = await api.get('/api/checks');
+    const summary = await api.get('/api/summary');
+
+    state.bills = bills;
+    state.categories = cats;
+    state.transactions = txns;
+    state.payPeriod = pp;
+    state.checks = checks;
+    state.summary = summary;
+    state.overrides = summary.overrides || {};
+
+    document.getElementById('api-status').innerHTML = '✅ Connected';
+    document.getElementById('btn-eye').innerHTML = '🔌 Synced';
+    renderAll();
+  } catch(e) {
+    console.error('Failed to load:', e);
+    showToast('Could not connect to server. Make sure server.py is running.');
+  }
+}
+
+// ============================
+// RENDERING
+// ============================
+function renderAll() {
+  renderDashboard();
+  renderPayPeriod();
+  renderTransactions();
+}
+
+function renderDashboard() {
+  if (!state.summary) return;
+  const s = state.summary;
+  document.getElementById('total-monthly').textContent = fmt(s.total_monthly_bills).replace('$','');
+  document.getElementById('d-total-bills').textContent = fmt(s.total_monthly_bills);
+  document.getElementById('d-income').textContent = fmt(s.total_income);
+  document.getElementById('d-period-total').textContent = fmt(s.period_bills_total);
+
+  const leftover = s.leftover;
+  const el = document.getElementById('d-leftover');
+  el.textContent = fmt(leftover);
+  el.style.color = leftover >= 0 ? 'var(--success)' : 'var(--danger)';
+
+  // Bills list
+  const tbody = document.getElementById('d-bills-tbody');
+  tbody.innerHTML = '';
+  state.bills.sort((a, b) => a.day - b.day).forEach(b => {
+    const isPaid = state.overrides[b.id] === false;
+    const tr = document.createElement('tr');
+    if (isPaid) tr.className = 'paid';
+    tr.innerHTML = `<td>${esc(b.name)}${isPaid ? '<span class="checked-badge">✓ Paid</span>' : ''}</td><td class="col-day">${b.day}</td><td class="col-amount">${fmt(b.amount)}</td><td style="text-align:center;font-size:.7rem;color:${isPaid ? 'var(--success)' : 'var(--text-muted)'}">${isPaid ? 'Paid' : 'Due'}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderPayPeriod() {
+  const pp = state.payPeriod;
+  document.getElementById('pp-start').value = pp.start_day;
+  document.getElementById('pp-next').value = pp.next_check_day;
+
+  const start = pp.start_day, end = pp.next_check_day;
+  const tbody = document.getElementById('pp-tbody');
+  tbody.innerHTML = '';
+  let total = 0;
+  const activeBills = [];
+
+  state.bills.forEach(b => {
+    const inPeriod = start > end ? (b.day >= start || b.day <= end) : (b.day >= start && b.day <= end);
+    const included = state.overrides[b.id] !== false;
+    const isPaid = state.overrides[b.id] === false;
+    const tr = document.createElement('tr');
+    if (isPaid) tr.className = 'paid';
+    tr.innerHTML = `<td>${esc(b.name)}</td><td class="col-day">${b.day}</td><td class="col-amount">${fmt(b.amount)}</td><td style="text-align:center">${isPaid ? '<span class="checked-badge">Paid</span>' : '<span style="font-size:.7rem;color:var(--text-muted)">Due</span>'}</td>`;
+    tbody.appendChild(tr);
+    if (inPeriod && included) { total += b.amount; }
+    if (included) activeBills.push(b);
+  });
+  document.getElementById('pp-total').textContent = fmt(total);
+
+  // Income
+  const tanner = state.checks.find(c => c.label === 'tanner');
+  const hannah = state.checks.find(c => c.label === 'hannah');
+  const tannerAmt = tanner ? tanner.amount : 0;
+  const hannahAmt = hannah ? hannah.amount : 0;
+  if (document.activeElement !== document.getElementById('check-tanner')) document.getElementById('check-tanner').value = tannerAmt.toFixed(2);
+  if (document.activeElement !== document.getElementById('check-hannah')) document.getElementById('check-hannah').value = hannahAmt.toFixed(2);
+  document.getElementById('combined-total').textContent = fmt(tannerAmt + hannahAmt);
+
+  // Leftover
+  const expenses = state.transactions.filter(t => t.category_id || t.merchant).reduce((s, t) => s + t.amount, 0);
+  const leftover = (tannerAmt + hannahAmt) - total - expenses;
+  const excEl = document.getElementById('leftover-value');
+  excEl.textContent = fmt(leftover);
+  excEl.className = 'value ' + (leftover >= 0 ? 'positive' : 'negative');
+}
+
+function renderTransactions() {
+  const container = document.getElementById('txn-list');
+  const allTxns = [...state.transactions];
+  if (allTxns.length === 0) {
+    container.innerHTML = '<div class="empty-state">No transactions yet. Poll email or import CSV to get started.</div>';
+    return;
+  }
+  container.innerHTML = '';
+  allTxns.sort((a, b) => b.txn_date.localeCompare(a.txn_date)).forEach(t => {
+    const cat = state.categories.find(c => c.id === t.category_id);
+    const bill = state.bills.find(b => b.id === t.matched_bill_id);
+    const div = document.createElement('div');
+    div.className = 'queue-item';
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>${esc(t.merchant || 'Unknown')}</strong>
+        <span style="font-weight:700">${fmt(t.amount)}</span>
+      </div>
+      <div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">${t.txn_date} ${t.card_last4 ? '• *' + t.card_last4 : ''}</div>
+      ${bill ? `<div class="match-info">Matched: ${esc(bill.name)} (${Math.round(t.matched_confidence * 100)}%)</div>` : ''}
+      ${cat ? `<div><span class="cat-badge" style="background:${cat.color}22;color:${cat.color}">${esc(cat.name)}</span></div>` : ''}
+    `;
+    container.appendChild(div);
+  });
+}
+
+// ============================
+// ACTIONS
+// ============================
+async function pollEmails() {
+  const btn = document.getElementById('btn-poll');
+  btn.innerHTML = '⏳ Polling...';
+  btn.disabled = true;
+  try {
+    const result = await api.post('/api/poll');
+    if (result.new_transactions > 0) {
+      showToast(`${result.new_transactions} new transaction(s) imported`);
+      await loadAll();
+    } else {
+      showToast('No new transactions');
+    }
+  } catch(e) {
+    showToast('Poll failed: ' + e.message);
+  }
+  btn.innerHTML = '📬 Poll Email';
+  btn.disabled = false;
+}
+
+async function saveBill() {
+  const name = document.getElementById('bill-name-input').value.trim();
+  const day = parseInt(document.getElementById('bill-day-input').value) || 1;
+  const amount = parseCurrency(document.getElementById('bill-amount-input').value);
+  const catId = document.getElementById('bill-cat-input').value || null;
+  if (!name) { showToast('Bill name required'); return; }
+  try {
+    await api.post('/api/bills', { name, day, amount, category_id: catId ? parseInt(catId) : null });
+    hideAddBillForm();
+    await loadAll();
+    showToast('Bill saved');
+  } catch(e) { showToast('Error saving bill'); }
+}
+
+// ============================
+// MODALS & UI
+// ============================
+function showBillsModal() {
+  const list = document.getElementById('bills-modal-list');
+  list.innerHTML = '';
+  if (state.bills.length === 0) {
+    list.innerHTML = '<div class="empty-state">No bills yet</div>';
+  } else {
+    state.bills.forEach(b => {
+      const cat = state.categories.find(c => c.id === b.category_id);
+      const div = document.createElement('div');
+      div.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)';
+      div.innerHTML = `<span>${esc(b.name)} <span style="font-size:.7rem;color:var(--text-muted)">day ${b.day}</span> ${cat ? `<span class="cat-badge" style="background:${cat.color}22;color:${cat.color}">${esc(cat.name)}</span>` : ''}</span><span>${fmt(b.amount)}</span>`;
+      list.appendChild(div);
+    });
+  }
+  document.getElementById('bills-modal').classList.add('show');
+}
+
+function hideBillsModal() { document.getElementById('bills-modal').classList.remove('show'); }
+
+function showAddBillForm() {
+  document.getElementById('bill-form').style.display = 'block';
+  document.getElementById('bill-name-input').value = '';
+  document.getElementById('bill-day-input').value = '1';
+  document.getElementById('bill-amount-input').value = '0.00';
+  // Populate category dropdown
+  const sel = document.getElementById('bill-cat-input');
+  sel.innerHTML = '<option value="">— None —</option>' + state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  document.getElementById('bill-name-input').focus();
+}
+
+function hideAddBillForm() { document.getElementById('bill-form').style.display = 'none'; }
+
+function showEmailSetupModal() { document.getElementById('email-modal').classList.add('show'); }
+function hideEmailModal() { document.getElementById('email-modal').classList.remove('show'); }
+
+function saveEmailAccount() {
+  const email = document.getElementById('email-address').value.trim();
+  const server = document.getElementById('imap-server').value.trim();
+  const port = parseInt(document.getElementById('imap-port').value) || 993;
+  const tokenVar = document.getElementById('email-token-var').value.trim();
+  const sender = document.getElementById('email-sender-filter').value.trim();
+  if (!email || !tokenVar) { showToast('Email and token var are required'); return; }
+  // Store via API (would need backend support; for now just show config)
+  showToast(`Account ${email} configured. Set ${tokenVar} env var and restart server.`);
+  hideEmailModal();
+}
+
+function toggleSyncPanel() {
+  document.getElementById('sync-panel').classList.toggle('open');
+  document.getElementById('sync-overlay').classList.toggle('show');
+}
+
+// ============================
+// TABS
+// ============================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('content-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ============================
+// INPUT LISTENERS
+// ============================
+document.getElementById('check-tanner').addEventListener('change', async function() {
+  await api.post('/api/checks', { label: 'tanner', amount: parseCurrency(this.value) });
+  loadAll();
+});
+document.getElementById('check-hannah').addEventListener('change', async function() {
+  await api.post('/api/checks', { label: 'hannah', amount: parseCurrency(this.value) });
+  loadAll();
+});
+document.getElementById('pp-start').addEventListener('change', async function() {
+  await api.post('/api/pay-period', { start_day: parseInt(this.value), next_check_day: parseInt(document.getElementById('pp-next').value) });
+  loadAll();
+});
+document.getElementById('pp-next').addEventListener('change', async function() {
+  await api.post('/api/pay-period', { start_day: parseInt(document.getElementById('pp-start').value), next_check_day: parseInt(this.value) });
+  loadAll();
+});
+
+// ============================
+// TOAST
+// ============================
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ============================
+// INIT
+// ============================
+loadAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "bills": [
+    {"name": "Mortgage", "day": 1, "amount": 1080.01, "notes": ""},
+    {"name": "Trustage", "day": 4, "amount": 26.50, "notes": ""},
+    {"name": "Apple", "day": 5, "amount": 0.99, "notes": ""},
+    {"name": "Tidal", "day": 5, "amount": 18.18, "notes": ""},
+    {"name": "USAA Insurance", "day": 5, "amount": 220.05, "notes": ""},
+    {"name": "Sofi", "day": 5, "amount": 709.68, "notes": ""},
+    {"name": "Mississippi Power", "day": 8, "amount": 258.00, "notes": ""},
+    {"name": "SimpliSafe", "day": 15, "amount": 10.69, "notes": ""},
+    {"name": "Hannah's Car", "day": 15, "amount": 426.15, "notes": ""},
+    {"name": "Tanner's Car", "day": 15, "amount": 466.14, "notes": ""},
+    {"name": "CRS", "day": 16, "amount": 24.00, "notes": ""},
+    {"name": "Credit Card", "day": 17, "amount": 0, "notes": ""},
+    {"name": "Water", "day": 20, "amount": 87.30, "notes": ""},
+    {"name": "CSA", "day": 23, "amount": 25.00, "notes": ""},
+    {"name": "Wifi", "day": 29, "amount": 64.91, "notes": ""}
+  ],
+  "categories": [
+    {"name": "Groceries", "color": "#34d399", "keywords": "Walmart, Kroger, Aldi, Publix, Whole Foods, Safeway, Costco, Sam's Club, Sams Club"},
+    {"name": "Fuel", "color": "#fbbf24", "keywords": "Shell, Chevron, Exxon, BP, Gas, Marathon, Speedway, Sunoco, QuikTrip, Racetrac, Pilot, Loves, TA"},
+    {"name": "Dining", "color": "#f87171", "keywords": "McDonald, Starbucks, Chick fil a, Chick-fil-a, Chickfila, Taco Bell, Wendy, Burger King, Domino, Pizza Hut, Subway, Chili, Applebee, Olive Garden, Buffalo Wing, Chipotle, Outback, Longhorn, Red Lobster"},
+    {"name": "Pets", "color": "#a78bfa", "keywords": "Petco, PetSmart, Chewy, Petsmart"},
+    {"name": "Shopping", "color": "#60a5fa", "keywords": "Amazon, Target, Walmart.com, Walmart Grocery"},
+    {"name": "Subscriptions", "color": "#8b5cf6", "keywords": "Netflix, Spotify, Hulu, Disney, Disney Plus, Max, Apple, Apple.com/bill"},
+    {"name": "Medical", "color": "#4ade80", "keywords": "CVS, Walgreens, Pharmacy, Urgent Care, FastMed, Express Scripts"},
+    {"name": "Home", "color": "#fb923c", "keywords": "Home Depot, Lowes, Lowe's, Menards, Ace Hardware"},
+    {"name": "Utilities", "color": "#38bdf8", "keywords": "Power, Electric, Gas, Water"},
+    {"name": "Entertainment", "color": "#c084fc", "keywords": "AMC, Regal, Fandango, Topgolf, Main Event, Dave and Busters"},
+    {"name": "Other", "color": "#64748b", "keywords": ""}
+  ],
+  "pay_period": {"start_day": 19, "next_check_day": 3},
+  "checks": [
+    {"label": "tanner", "amount": 1639.81},
+    {"label": "hannah", "amount": 965.84}
+  ]
+}
