@@ -1,20 +1,20 @@
 {
   "bills": [
-    {"name": "Mortgage", "day": 1, "amount": 1080.01, "notes": ""},
-    {"name": "Trustage", "day": 4, "amount": 26.50, "notes": ""},
-    {"name": "Apple", "day": 5, "amount": 0.99, "notes": ""},
-    {"name": "Tidal", "day": 5, "amount": 18.18, "notes": ""},
-    {"name": "USAA Insurance", "day": 5, "amount": 220.05, "notes": ""},
-    {"name": "Sofi", "day": 5, "amount": 709.68, "notes": ""},
-    {"name": "Mississippi Power", "day": 8, "amount": 258.00, "notes": ""},
-    {"name": "SimpliSafe", "day": 15, "amount": 10.69, "notes": ""},
-    {"name": "Hannah's Car", "day": 15, "amount": 426.15, "notes": ""},
-    {"name": "Tanner's Car", "day": 15, "amount": 466.14, "notes": ""},
-    {"name": "CRS", "day": 16, "amount": 24.00, "notes": ""},
+    {"name": "Rent", "day": 1, "amount": 1200.00, "notes": ""},
+    {"name": "Insurance", "day": 4, "amount": 26.50, "notes": ""},
+    {"name": "Cloud Storage", "day": 5, "amount": 0.99, "notes": ""},
+    {"name": "Music Streaming", "day": 5, "amount": 18.18, "notes": ""},
+    {"name": "Car Insurance", "day": 5, "amount": 220.05, "notes": ""},
+    {"name": "Student Loans", "day": 5, "amount": 709.68, "notes": ""},
+    {"name": "Electric", "day": 8, "amount": 258.00, "notes": ""},
+    {"name": "Home Security", "day": 15, "amount": 10.69, "notes": ""},
+    {"name": "Car Payment A", "day": 15, "amount": 426.15, "notes": ""},
+    {"name": "Car Payment B", "day": 15, "amount": 466.14, "notes": ""},
+    {"name": "Phone", "day": 16, "amount": 24.00, "notes": ""},
     {"name": "Credit Card", "day": 17, "amount": 0, "notes": ""},
     {"name": "Water", "day": 20, "amount": 87.30, "notes": ""},
-    {"name": "CSA", "day": 23, "amount": 25.00, "notes": ""},
-    {"name": "Wifi", "day": 29, "amount": 64.91, "notes": ""}
+    {"name": "Groceries", "day": 23, "amount": 25.00, "notes": ""},
+    {"name": "Internet", "day": 29, "amount": 64.91, "notes": ""}
   ],
   "categories": [
     {"name": "Groceries", "color": "#34d399", "keywords": "Walmart, Kroger, Aldi, Publix, Whole Foods, Safeway, Costco, Sam's Club, Sams Club"},
@@ -31,7 +31,7 @@
   ],
   "pay_period": {"start_day": 19, "next_check_day": 3},
   "checks": [
-    {"label": "tanner", "amount": 1639.81},
-    {"label": "hannah", "amount": 965.84}
+    {"label": "check_a", "amount": 1600.00},
+    {"label": "check_b", "amount": 900.00}
   ]
 }
